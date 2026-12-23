@@ -1,6 +1,7 @@
 package com.cl.meetingroom.service;
 
 import com.cl.meetingroom.dto.BookingDTO;
+import com.cl.meetingroom.dto.RoomUsageDTO;
 import com.cl.meetingroom.model.Booking;
 import com.cl.meetingroom.model.Room;
 import com.cl.meetingroom.repository.BookingRepository;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,6 +89,26 @@ public class BookingService {
 
     public void cancelBooking(Long id) {
         bookingRepository.deleteById(id);
+    }
+
+    public List<RoomUsageDTO> getRoomUsage(List<Booking> bookings) {
+        long workingMinutes = Duration.between(OPENING_TIME, CLOSING_TIME).toMinutes();
+        List<RoomUsageDTO> usage = new ArrayList<>();
+
+        for (Room room : roomRepository.findAllByOrderByCapacityAscNameAsc()) {
+            long bookedMinutes = 0;
+
+            for (Booking booking : bookings) {
+                if (booking.getRoom().getId().equals(room.getId())) {
+                    bookedMinutes += Duration.between(booking.getStartTime(), booking.getEndTime()).toMinutes();
+                }
+            }
+
+            double percentage = bookedMinutes * 100.0 / workingMinutes;
+            usage.add(new RoomUsageDTO(room, bookedMinutes, Math.round(percentage * 10) / 10.0));
+        }
+
+        return usage;
     }
 
     private void validateMeeting(BookingDTO dto) {

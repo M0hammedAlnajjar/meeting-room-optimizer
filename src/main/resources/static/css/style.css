@@ -224,3 +224,43 @@ tr > :last-child { padding-right: 26px; }
     .schedule > :first-child { grid-column: 1 / -1; }
     .agenda .section-head { padding: 18px; flex-wrap: wrap; }
 }
+
+.date, .usage { display: flex; gap: 9px; align-items: center; }
+.date { color: #515b76; font-size: 14px; }
+.utilization { margin: 32px 0; }
+.utilization .section-head { margin-bottom: 15px; }
+.utilization p { font-size: 14px; }
+.room-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.room-card { padding: 21px 22px 23px; position: relative; }
+.room-card h3 { font-size: 20px; letter-spacing: -.5px; }
+.usage { margin: 26px 0 11px; justify-content: space-between; align-items: baseline; }
+.usage strong { font-size: 25px; letter-spacing: -1px; }
+.usage p { font-size: 13px; }
+progress {
+    appearance: none;
+    display: block;
+    border: 0;
+    width: 100%;
+    height: 7px;
+    background: #edf0f6;
+    border-radius: 10px;
+    overflow: hidden;
+    color: var(--accent);
+}
+progress::-webkit-progress-bar { background: #edf0f6; }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 10px; }
+progress::-moz-progress-bar { background: var(--accent); border-radius: 10px; }
+@media (max-width: 1000px) {
+    .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+    .room-grid { gap: 10px; }
+    .room-card { padding: 13px; }
+    .room-card h3 { font-size: 17px; }
+    .room-card p { font-size: 12px; }
+    .usage { margin-top: 18px; flex-wrap: wrap; gap: 3px; }
+    .usage strong { font-size: 20px; }
+    .utilization { margin-block: 24px; }
+    .section-head { flex-wrap: wrap; gap: 3px; }
+    .utilization .section-head p { font-size: 12px; }
+}

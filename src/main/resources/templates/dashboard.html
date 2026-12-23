@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments :: header('dashboard')}"></header>
+<main class="container">
+    <div class="heading">
+        <h1>Dashboard</h1>
+        <div class="date">
+            <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-linecap="round" stroke-width="1.8">
+                <rect x="3" y="5" width="18" height="16" rx="3"/>
+                <path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/>
+            </svg>
+            <span th:text="${#temporals.format(today, 'EEEE, d MMMM yyyy')}"></span>
+        </div>
+    </div>
+    <section class="utilization">
+        <div class="section-head">
+            <h2>Room utilization</h2>
+            <p>Working hours &nbsp;08:00 – 18:00</p>
+        </div>
+        <div class="room-grid">
+            <article class="panel room-card" th:each="item : ${usage}" th:with="room=${item.room}"
+                     th:classappend="|tone-${(room.id - 1) % 4}|">
+                <h3 th:text="${room.name}"></h3>
+                <p th:text="|Floor ${room.floor} · ${room.capacity} seats|"></p>
+                <div class="usage">
+                    <strong th:text="|${item.utilization % 1 == 0 ? item.utilization.intValue() : item.utilization}%|"></strong>
+                    <p th:text="|${item.bookedTime} booked|"></p>
+                </div>
+                <progress max="100" th:value="${item.utilization}" th:attr="aria-label=|${room.name} utilization|"></progress>
+            </article>
+        </div>
+        <p class="empty panel" th:if="${usage.isEmpty()}">
+            There are no rooms yet. <a th:href="@{/rooms}">Add a room</a>
+        </p>
+    </section>
+    <section class="panel agenda">
+        <div class="section-head">
+            <h2>Today's bookings <span class="count" th:text="${#lists.size(bookings)}"></span></h2>
+            <a th:href="@{/bookings}">View all &rarr;</a>
+        </div>
+        <div th:replace="~{fragments :: list(false)}"></div>
+    </section>
+</main>
+</body>
+</html>
