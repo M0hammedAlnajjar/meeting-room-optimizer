@@ -23,6 +23,7 @@
         <div class="room-grid">
             <article class="panel room-card" th:each="item : ${usage}" th:with="room=${item.room}"
                      th:classappend="|tone-${(room.id - 1) % 4}|">
+                <img class="room-icon" th:src="@{/images/room.svg}" alt="">
                 <h3 th:text="${room.name}"></h3>
                 <p th:text="|Floor ${room.floor} · ${room.capacity} seats|"></p>
                 <div class="usage">

@@ -265,3 +265,33 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 10px; }
     .section-head { flex-wrap: wrap; gap: 3px; }
     .utilization .section-head p { font-size: 12px; }
 }
+
+nav a { gap: 8px; }
+nav svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.room-card h3 { padding-right: 76px; }
+.room-icon { position: absolute; width: 88px; top: 13px; right: 14px; }
+.tone-1 .room-icon { filter: hue-rotate(-86deg) saturate(1.1); }
+.tone-2 .room-icon { filter: hue-rotate(-32deg); }
+.tone-3 .room-icon { filter: hue-rotate(135deg) saturate(1.25); }
+.illustration {
+    display: grid;
+    justify-items: center;
+    margin: -25px -28px 23px;
+    padding: 16px;
+    background: linear-gradient(120deg, #f6f5ff, #eeebff);
+    border-radius: 16px 16px 0 0;
+}
+.illustration img { width: 202px; }
+@media (max-width: 1100px) and (min-width: 1001px) {
+    .room-icon { width: 70px; top: 15px; right: 11px; }
+}
+@media (max-width: 540px) {
+    .illustration { margin: -20px -17px 20px; }
+    nav svg { display: none; }
+    .room-icon { width: 43px; right: 8px; top: 5px; }
+    .room-card h3 { padding-right: 37px; }
+}
+@media (max-width: 385px) {
+    .room-icon { display: none; }
+    .room-card h3 { padding-right: 0; }
+}

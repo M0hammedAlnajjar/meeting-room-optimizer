@@ -52,6 +52,9 @@
             </form>
         </section>
         <aside id="suggestion" class="panel suggestion" aria-live="polite">
+            <div class="illustration">
+                <img th:src="@{/images/room.svg}" alt="">
+            </div>
             <div th:if="${nextSlot != null}">
                 <span class="badge">Next available</span>
                 <h2 th:text="${nextSlot.room.name}"></h2>
