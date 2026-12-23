@@ -9,4 +9,6 @@ import java.util.List;
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByMeetingDateOrderByStartTimeAsc(LocalDate meetingDate);
+
+    boolean existsByRoomId(Long roomId);
 }

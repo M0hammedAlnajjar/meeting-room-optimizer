@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · Meeting Room Optimizer|"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:fragment="header(page)">
+    <div class="container bar">
+        <a class="brand" th:href="@{/}">
+            <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+                <rect width="36" height="36" rx="10" fill="currentColor"/>
+                <path fill="white" d="M9 9h18v18h-4V12H13v15H9z"/>
+                <path fill="white" d="M15 13l7 2v14l-7-2z"/>
+                <circle cx="20" cy="21" r="1" fill="currentColor"/>
+            </svg>
+            Room Optimizer
+        </a>
+        <nav aria-label="Main">
+            <a th:href="@{/}" th:classappend="${page == 'dashboard'} ? 'active'">Dashboard</a>
+            <a th:href="@{/rooms}" th:classappend="${page == 'rooms'} ? 'active'">Rooms</a>
+            <a th:href="@{/bookings}" th:classappend="${page == 'bookings'} ? 'active'">Bookings</a>
+        </nav>
+        <a class="button" th:href="@{/bookings/new}"><span aria-hidden="true">+</span> New booking</a>
+    </div>
+</header>
+
+<div th:fragment="messages" th:remove="tag">
+    <p class="notice success" role="status" th:if="${success}" th:text="${success}"></p>
+    <p class="notice error" role="alert" th:if="${error}" th:text="${error}"></p>
+</div>
+
+<span th:fragment="equipment(room)" class="equipment">
+    <span th:if="${room.projector}">Projector</span>
+    <span th:if="${room.videoConference}">Video conference</span>
+    <span th:unless="${room.projector or room.videoConference}">No equipment</span>
+</span>
+
+<div th:fragment="options" class="options">
+    <label><input type="checkbox" th:field="*{projector}"> Projector</label>
+    <label><input type="checkbox" th:field="*{videoConference}"> Video conference</label>
+</div>
+</body>
+</html>

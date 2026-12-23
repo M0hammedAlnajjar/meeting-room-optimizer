@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Rooms')}"></head>
+<body>
+<header th:replace="~{fragments :: header('rooms')}"></header>
+<main class="container">
+    <div class="heading">
+        <h1>Rooms</h1>
+    </div>
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="columns">
+        <section class="panel">
+            <h2>Meeting rooms <span class="count" th:text="${#lists.size(rooms)}"></span></h2>
+            <p class="empty" th:if="${rooms.isEmpty()}">Add your first meeting room to start booking.</p>
+            <div class="room-row" th:each="item : ${rooms}">
+                <span class="initial" th:text="${#strings.substring(item.name, 0, 1)}"></span>
+                <div>
+                    <h3 th:text="${item.name}"></h3>
+                    <p th:text="|Floor ${item.floor} · ${item.capacity} seats|"></p>
+                    <span th:replace="~{fragments :: equipment(${item})}"></span>
+                </div>
+                <form method="post" th:action="@{/rooms/{id}/delete(id=${item.id})}"
+                      onsubmit="return confirm('Delete this room?')">
+                    <button class="danger" th:attr="aria-label=|Delete ${item.name}|">Delete</button>
+                </form>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Add room</h2>
+            <form method="post" th:action="@{/rooms}" th:object="${room}" class="stack">
+                <label>Room name
+                    <input th:field="*{name}" maxlength="60" placeholder="e.g. Atlas" required>
+                    <small class="invalid" th:errors="*{name}"></small>
+                </label>
+                <div class="row">
+                    <label>Capacity
+                        <input type="number" th:field="*{capacity}" min="1" placeholder="Seats" required>
+                        <small class="invalid" th:errors="*{capacity}"></small>
+                    </label>
+                    <label>Floor
+                        <input type="number" th:field="*{floor}" placeholder="Floor number" required>
+                        <small class="invalid" th:errors="*{floor}"></small>
+                    </label>
+                </div>
+                <fieldset>
+                    <legend>Equipment</legend>
+                    <div th:replace="~{fragments :: options}"></div>
+                </fieldset>
+                <button class="button">Add room</button>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>
