@@ -2,6 +2,7 @@ package com.cl.meetingroom.service;
 
 import com.cl.meetingroom.dto.BookingDTO;
 import com.cl.meetingroom.dto.RoomUsageDTO;
+import com.cl.meetingroom.dto.TimeSlotDTO;
 import com.cl.meetingroom.model.Booking;
 import com.cl.meetingroom.model.Room;
 import com.cl.meetingroom.repository.BookingRepository;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +57,60 @@ public class BookingService {
         }
 
         return Optional.empty();
+    }
+
+    public Optional<TimeSlotDTO> findNextSlot(BookingDTO dto) {
+        validateMeeting(dto);
+
+        Duration duration = Duration.between(dto.getStartTime(), dto.getEndTime());
+        LocalDateTime requestedStart = dto.getMeetingDate().atTime(dto.getStartTime());
+        List<Booking> bookings = bookingRepository
+                .findByMeetingDateGreaterThanEqualOrderByMeetingDateAscStartTimeAsc(dto.getMeetingDate());
+
+        TimeSlotDTO earliest = null;
+        for (Room room : roomRepository.findAllByOrderByCapacityAscNameAsc()) {
+            if (!isSuitable(room, dto)) {
+                continue;
+            }
+
+            LocalDateTime start = firstFreeStart(room, requestedStart, duration, bookings);
+
+            // At equal start times, keep the smaller room found first.
+            if (earliest == null || start.isBefore(earliest.getStart())) {
+                earliest = new TimeSlotDTO(room, start, start.plus(duration));
+            }
+        }
+
+        return Optional.ofNullable(earliest);
+    }
+
+    private LocalDateTime firstFreeStart(
+            Room room,
+            LocalDateTime start,
+            Duration duration,
+            List<Booking> bookings
+    ) {
+        for (Booking booking : bookings) {
+            if (!room.getId().equals(booking.getRoom().getId())) {
+                continue;
+            }
+
+            LocalDateTime bookedStart = booking.getMeetingDate().atTime(booking.getStartTime());
+            LocalDateTime bookedEnd = booking.getMeetingDate().atTime(booking.getEndTime());
+
+            if (!start.plus(duration).isAfter(bookedStart)) {
+                break;
+            }
+
+            if (bookedEnd.isAfter(start)) {
+                start = bookedEnd;
+                if (start.plus(duration).toLocalTime().isAfter(CLOSING_TIME)) {
+                    start = start.toLocalDate().plusDays(1).atTime(OPENING_TIME);
+                }
+            }
+        }
+
+        return start;
     }
 
     @Transactional

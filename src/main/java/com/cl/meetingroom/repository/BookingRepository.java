@@ -12,5 +12,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findAllByOrderByMeetingDateAscStartTimeAsc();
 
+    List<Booking> findByMeetingDateGreaterThanEqualOrderByMeetingDateAscStartTimeAsc(LocalDate date);
+
     boolean existsByRoomId(Long roomId);
 }

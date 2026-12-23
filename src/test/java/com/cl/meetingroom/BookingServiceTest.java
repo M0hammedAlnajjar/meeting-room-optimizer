@@ -2,6 +2,7 @@ package com.cl.meetingroom;
 
 import com.cl.meetingroom.dto.BookingDTO;
 import com.cl.meetingroom.dto.RoomUsageDTO;
+import com.cl.meetingroom.dto.TimeSlotDTO;
 import com.cl.meetingroom.model.Booking;
 import com.cl.meetingroom.model.Room;
 import com.cl.meetingroom.repository.BookingRepository;
@@ -129,6 +130,47 @@ class BookingServiceTest {
                 assertEquals(0, item.getUtilization());
             }
         }
+    }
+
+    @Test
+    void suggestsTheFirstGapIncludingNonQuarterHourTimes() {
+        bookingService.addBooking(beta.getId(), meeting);
+
+        Room gamma = bookingService.findBestRoom(meeting).orElseThrow();
+        setTimes("10:00", "10:37");
+        bookingService.addBooking(gamma.getId(), meeting);
+
+        setTimes("10:00", "11:00");
+        Room delta = bookingService.findBestRoom(meeting).orElseThrow();
+        bookingService.addBooking(delta.getId(), meeting);
+        assertTrue(bookingService.findBestRoom(meeting).isEmpty());
+
+        TimeSlotDTO slot = bookingService.findNextSlot(meeting).orElseThrow();
+        assertEquals("Gamma", slot.getRoom().getName());
+        assertEquals(LocalTime.of(10, 37), slot.getStart().toLocalTime());
+        assertEquals(LocalTime.of(11, 37), slot.getEnd().toLocalTime());
+    }
+
+    @Test
+    void checksTomorrowIfTheWholeMeetingCannotFitBeforeClosing() {
+        meeting.setAttendees(20);
+        LocalDate date = meeting.getMeetingDate();
+        setTimes("16:00", "18:00");
+        Room delta = bookingService.findBestRoom(meeting).orElseThrow();
+        bookingService.addBooking(delta.getId(), meeting);
+
+        meeting.setMeetingDate(date.plusDays(1));
+        setTimes("08:00", "09:00");
+        bookingService.addBooking(delta.getId(), meeting);
+
+        meeting.setMeetingDate(date);
+        setTimes("16:00", "18:00");
+        TimeSlotDTO slot = bookingService.findNextSlot(meeting).orElseThrow();
+        assertEquals(date.plusDays(1).atTime(9, 0), slot.getStart());
+        assertEquals(date.plusDays(1).atTime(11, 0), slot.getEnd());
+
+        meeting.setAttendees(21);
+        assertTrue(bookingService.findNextSlot(meeting).isEmpty());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.cl.meetingroom.controller;
 
 import com.cl.meetingroom.dto.BookingDTO;
+import com.cl.meetingroom.dto.TimeSlotDTO;
 import com.cl.meetingroom.model.Booking;
 import com.cl.meetingroom.model.Room;
 import com.cl.meetingroom.service.BookingService;
@@ -54,7 +55,13 @@ public class BookingController {
             if (room.isPresent()) {
                 model.addAttribute("room", room.get());
             } else {
-                model.addAttribute("error", "No available room fits this meeting. Try another time or change the requirements.");
+                Optional<TimeSlotDTO> nextSlot = bookingService.findNextSlot(dto);
+                if (nextSlot.isPresent()) {
+                    model.addAttribute("nextSlot", nextSlot.get());
+                    model.addAttribute("error", "All suitable rooms are booked at this time. A later slot is available.");
+                } else {
+                    model.addAttribute("error", "No room has enough seats and the required equipment. Check the room list.");
+                }
             }
         } catch (IllegalArgumentException ex) {
             model.addAttribute("error", ex.getMessage());

@@ -52,7 +52,17 @@
             </form>
         </section>
         <aside id="suggestion" class="panel suggestion" aria-live="polite">
-            <div th:if="${room == null}">
+            <div th:if="${nextSlot != null}">
+                <span class="badge">Next available</span>
+                <h2 th:text="${nextSlot.room.name}"></h2>
+                <p th:text="${#temporals.format(nextSlot.start, 'EEEE, d MMM yyyy')}"></p>
+                <p th:text="|${nextSlot.start.toLocalTime()} – ${nextSlot.end.toLocalTime()}|"></p>
+                <button class="button" id="use-slot" type="button"
+                        th:attr="data-date=${nextSlot.start.toLocalDate()},data-start=${nextSlot.start.toLocalTime()},data-end=${nextSlot.end.toLocalTime()}">
+                    Use this time
+                </button>
+            </div>
+            <div th:if="${room == null and nextSlot == null}">
                 <h2>Room recommendation</h2>
                 <p>Enter the meeting details to find the smallest available room with enough seats and the equipment you need.</p>
             </div>
@@ -77,8 +87,19 @@
     </div>
 </main>
 <script>
+    const meeting = document.getElementById('meeting');
+    const slot = document.getElementById('use-slot');
+    if (slot) {
+        slot.addEventListener('click', function () {
+            meeting.elements.meetingDate.value = slot.dataset.date;
+            meeting.elements.startTime.value = slot.dataset.start;
+            meeting.elements.endTime.value = slot.dataset.end;
+            meeting.requestSubmit();
+        });
+    }
+
     // Changing any detail makes the previous recommendation out of date.
-    document.getElementById('meeting').addEventListener('input', function () {
+    meeting.addEventListener('input', function () {
         const suggestion = document.getElementById('suggestion');
         if (suggestion.querySelector('button')) {
             suggestion.textContent = 'Meeting details changed. Find the best room again to check availability.';

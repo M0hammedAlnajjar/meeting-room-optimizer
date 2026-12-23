@@ -186,6 +186,7 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 15px; padding: 22px 0 
 dt { color: var(--muted); }
 dd { text-align: right; margin: 0; font-weight: 600; }
 .suggestion .button { width: 100%; }
+#use-slot { margin-top: 22px; }
 .tone-0 { --accent: #654dd5; --tint: #eeebff; }
 .tone-1 { --accent: #167b6b; --tint: #def6ef; }
 .tone-2 { --accent: #315fbd; --tint: #e6efff; }
