@@ -42,5 +42,43 @@
     <label><input type="checkbox" th:field="*{projector}"> Projector</label>
     <label><input type="checkbox" th:field="*{videoConference}"> Video conference</label>
 </div>
+
+<div th:fragment="list(showActions)">
+    <div class="empty" th:if="${bookings.isEmpty()}">
+        <h3 th:text="${showActions} ? 'No bookings yet' : 'No meetings scheduled today'"></h3>
+        <a th:href="@{/bookings/new}">Book a room &rarr;</a>
+    </div>
+    <table th:unless="${bookings.isEmpty()}">
+        <thead>
+        <tr>
+            <th th:if="${showActions}">Date</th>
+            <th>Time</th>
+            <th>Meeting</th>
+            <th>Organizer</th>
+            <th>Room</th>
+            <th>Attendees</th>
+            <th th:if="${showActions}">Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${bookings}">
+            <td data-label="Date" th:if="${showActions}" th:text="${#temporals.format(item.meetingDate, 'dd MMM yyyy')}"></td>
+            <td data-label="Time" class="time" th:text="|${item.startTime} – ${item.endTime}|"></td>
+            <td data-label="Meeting" class="meeting-title" th:text="${item.title}"></td>
+            <td data-label="Organizer" th:text="${item.organizer}"></td>
+            <td data-label="Room">
+                <span class="room-tag" th:classappend="|tone-${(item.room.id - 1) % 4}|" th:text="${item.room.name}"></span>
+            </td>
+            <td data-label="Attendees" th:text="${item.attendees}"></td>
+            <td th:if="${showActions}" data-label="Action">
+                <form method="post" th:action="@{/bookings/{id}/cancel(id=${item.id})}"
+                      onsubmit="return confirm('Cancel this booking?')">
+                    <button class="danger" th:attr="aria-label=|Cancel ${item.title}|">Cancel</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 </body>
 </html>

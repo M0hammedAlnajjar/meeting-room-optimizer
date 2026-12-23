@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New booking')}"></head>
+<body>
+<header th:replace="~{fragments :: header('new')}"></header>
+<main class="container">
+    <div class="heading">
+        <h1>New booking</h1>
+        <a th:href="@{/bookings}">View bookings &rarr;</a>
+    </div>
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="columns">
+        <section class="panel">
+            <h2>Meeting details</h2>
+            <form id="meeting" th:action="@{/bookings/recommend}" th:object="${booking}" method="post" class="stack">
+                <label>Meeting title
+                    <input th:field="*{title}" placeholder="e.g. Sprint planning" maxlength="100" required>
+                    <small class="invalid" th:errors="*{title}"></small>
+                </label>
+                <div class="row">
+                    <label>Organizer
+                        <input th:field="*{organizer}" placeholder="Full name" maxlength="80" required>
+                        <small class="invalid" th:errors="*{organizer}"></small>
+                    </label>
+                    <label>Attendees
+                        <input type="number" th:field="*{attendees}" min="1" placeholder="Number of people" required>
+                        <small class="invalid" th:errors="*{attendees}"></small>
+                    </label>
+                </div>
+                <div>
+                    <div class="row schedule">
+                        <label>Date
+                            <input type="date" th:field="*{meetingDate}" required>
+                            <small class="invalid" th:errors="*{meetingDate}"></small>
+                        </label>
+                        <label>Start time
+                            <input type="time" th:field="*{startTime}" min="08:00" max="17:45" required>
+                            <small class="invalid" th:errors="*{startTime}"></small>
+                        </label>
+                        <label>End time
+                            <input type="time" th:field="*{endTime}" min="08:15" max="18:00" required>
+                            <small class="invalid" th:errors="*{endTime}"></small>
+                        </label>
+                    </div>
+                    <p class="hint">Working hours 08:00–18:00 &nbsp;·&nbsp; Duration 15 minutes to 4 hours</p>
+                </div>
+                <fieldset>
+                    <legend>Required equipment</legend>
+                    <div th:replace="~{fragments :: options}"></div>
+                </fieldset>
+                <button class="button">Find best room</button>
+            </form>
+        </section>
+        <aside id="suggestion" class="panel suggestion" aria-live="polite">
+            <div th:if="${room == null}">
+                <h2>Room recommendation</h2>
+                <p>Enter the meeting details to find the smallest available room with enough seats and the equipment you need.</p>
+            </div>
+            <div th:if="${room != null}">
+                <span class="badge">Best fit</span>
+                <h2 th:text="${room.name}"></h2>
+                <p th:text="|Floor ${room.floor} · ${room.capacity} seats|"></p>
+                <dl>
+                    <dt>Date</dt>
+                    <dd th:text="${#temporals.format(booking.meetingDate, 'dd MMM yyyy')}"></dd>
+                    <dt>Time</dt>
+                    <dd th:text="|${booking.startTime} – ${booking.endTime}|"></dd>
+                    <dt>Attendees</dt>
+                    <dd th:text="|${booking.attendees} of ${room.capacity} seats|"></dd>
+                    <dt>Equipment</dt>
+                    <dd><span th:replace="~{fragments :: equipment(${room})}"></span></dd>
+                </dl>
+                <button form="meeting" class="button" th:formaction="@{/bookings}" name="roomId"
+                        th:value="${room.id}" th:text="|Book ${room.name}|"></button>
+            </div>
+        </aside>
+    </div>
+</main>
+<script>
+    // Changing any detail makes the previous recommendation out of date.
+    document.getElementById('meeting').addEventListener('input', function () {
+        const suggestion = document.getElementById('suggestion');
+        if (suggestion.querySelector('button')) {
+            suggestion.textContent = 'Meeting details changed. Find the best room again to check availability.';
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bookings')}"></head>
+<body>
+<header th:replace="~{fragments :: header('bookings')}"></header>
+<main class="container">
+    <div class="heading">
+        <h1>Bookings</h1>
+    </div>
+    <div th:replace="~{fragments :: messages}"></div>
+    <section class="panel agenda">
+        <div class="section-head">
+            <h2>All bookings <span class="count" th:text="${#lists.size(bookings)}"></span></h2>
+        </div>
+        <div th:replace="~{fragments :: list(true)}"></div>
+    </section>
+</main>
+</body>
+</html>
